@@ -7,7 +7,7 @@ const journeyAddCard = (() => {
   const feature = {cogsworth:"shieldprojector", oren:"commander", fenwick:"angler", aster:"moonarchivist",
     rowan:"oathmarshal", vesper:"banshee", alder:"appletree", bramble:"denmatron", final_bram:"dawnsquire"};
   function illustration(deck) {
-    const cards = level === "easy" ? deck.cards : rosters.get(deck.id).medium.cards;
+    const cards = level === "easy" ? deck.cards : rosters.get(deck.id)[level].cards;
     const featured = feature[deck.id];
     return art(byId[cards[featured] ? featured : Object.keys(cards)[0]]);
   }
@@ -83,7 +83,7 @@ const journeyAddCard = (() => {
     for (const [id,qty] of Object.entries(current)) if (byId[id].t === "unit") units += qty;
     get("journey-total").textContent = count + " cards · " + units + " units · " + (count-units) +
       " support · " + rosters.get(selected.id)[level].hand + " in opening hand" + (count < 10 ? " · Add " + (10-count) + " to export" : "");
-    get("journey-description").textContent = level === "medium" ? "" : changed() ? "Original deck · " + selected.subtitle : selected.subtitle;
+    get("journey-description").textContent = level !== "easy" ? "" : changed() ? "Original deck · " + selected.subtitle : selected.subtitle;
     get("restore-deck").disabled = !changed();
     get("journey-grid").replaceChildren(...Object.keys(current).map(id => tile(byId[id],false)));
   }
@@ -96,17 +96,20 @@ const journeyAddCard = (() => {
     get("picker-cards").replaceChildren(...(matches.length ? matches.map(c => tile(c,true)) :
       [el("p","note","No matching cards.")]));
   }
+  get("journey-level").onchange = () => { location.hash = get("journey-level").value + "-mode/" + selected.id; };
   function select() {
     const [section, id] = location.hash.slice(1).split("/");
-    if (!source || !["easy-mode", "medium-mode"].includes(section)) return;
-    const medium = section === "medium-mode";
-    level = medium ? "medium" : "easy";
-    const playable = medium ? source.decks : source.decks.filter(d => playableEasyDeck(d.id) === d.id);
-    selected = playable.find(d => d.id === (medium ? id : playableEasyDeck(id))) || playable[0];
-    current = medium ? rosters.get(selected.id).medium.cards : {...(drafts.get(selected.id) || selected.cards)};
+    if (!source || !["easy-mode", "medium-mode", "hard-mode", "impossible-mode"].includes(section)) return;
+    level = section.split("-")[0];
+    const readOnly = level !== "easy";
+    const playable = source.decks.filter(d => campaignDeck(d.id) === d.id);
+    selected = playable.find(d => d.id === campaignDeck(id)) || playable[0];
+    current = readOnly ? rosters.get(selected.id)[level].cards : {...(drafts.get(selected.id) || selected.cards)};
+    get("journey-level-control").hidden = !readOnly;
+    if (readOnly) get("journey-level").value = level;
     get("progression-title").textContent = cap(level) + " progression";
     for (const element of [get("pick-card"), get("journey-description"), get("restore-deck").parentElement, get("draft-status").parentElement]) {
-      element.hidden = medium;
+      element.hidden = readOnly;
     }
     const stages = new Map();
     for (const d of playable) {

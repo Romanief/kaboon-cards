@@ -14,18 +14,16 @@ for (const group of new Set(ENCOUNTERS.map(entry => entry.group))) {
   groupSelect.add(new Option(group));
 }
 
-function playableEasyDeck(id = "") {
-  if (id.startsWith("intro_")) return "intro_robots";
-  if (id.startsWith("random_1_")) return "random_1_warriors";
-  if (id.startsWith("random_2_")) return "random_2_beasts";
-  return id;
+const campaignAlternates = new Map(ENCOUNTERS.filter(e => e.storyDeck).map(e => [e.easyDeck, e.storyDeck]));
+function campaignDeck(id) {
+  return campaignAlternates.get(id) || id;
 }
 
 function showOpponents() {
   const previous = opponentSelect.value;
   opponentSelect.replaceChildren();
   ENCOUNTERS.forEach((entry, index) => {
-    if (entry.group === groupSelect.value && (levelSelect.value !== "easy" || !entry.easyDeck || playableEasyDeck(entry.easyDeck) === entry.easyDeck)) {
+    if (entry.group === groupSelect.value && !entry.storyDeck) {
       opponentSelect.add(new Option(entry.name, index));
     }
   });
@@ -49,10 +47,10 @@ function showRoster() {
     cap(levelSelect.value), FAMILY_NAMES[entry.family] || "Mixed families",
     total + " cards", roster.hand + " in opening hand"
   ].join(" · ")));
-  if (levelSelect.value === "easy" && entry.easyDeck) {
-    const edit = el("a", "chip", "Edit this Easy deck →");
-    edit.href = "#easy-mode/" + entry.easyDeck;
-    host.append(edit);
+  if (entry.easyDeck) {
+    const link = el("a", "chip", levelSelect.value === "easy" ? "Edit this Easy deck →" : "View in progression →");
+    link.href = "#" + levelSelect.value + "-mode/" + entry.easyDeck;
+    host.append(link);
   }
   if (entry.stages) host.append(el("p", "note", "Deck preview at this point in the story. Each guest has their own requirement for accepting a challenge."));
   if (roster.board.length) {

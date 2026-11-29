@@ -3,10 +3,10 @@
 <div class="wrap">
   <header>
     <div class="brand"><img src="art/library-rabbit.png" alt=""><h1>Kaboon Cards</h1></div>
-    <nav aria-label="Reference"><a href="#cards">Card library</a><a href="#npc-decks">NPC decks</a><a href="#easy-mode">Easy progression</a><a href="#medium-mode">Medium progression</a></nav>
+    <nav aria-label="Reference"><a href="#cards">Card library</a><a href="#npc-decks">NPC decks</a><a href="#easy-mode">Easy progression</a><a href="#medium-mode">Higher difficulties</a></nav>
   </header>
   <section id="easy-mode" hidden aria-labelledby="progression-title">
-    <div class="journey-heading"><h2 id="progression-title">Easy progression</h2><div class="journey-actions"><span class="note" id="draft-status" role="status"></span><button id="save-game-decks" class="chip" hidden>Save to game file…</button><button id="export-journey" class="chip" disabled>Export decks</button></div></div>
+    <div class="journey-heading"><h2 id="progression-title">Easy progression</h2><label id="journey-level-control" hidden>Difficulty <select id="journey-level"><option value="medium">Medium</option><option value="hard">Hard</option><option value="impossible">Impossible</option></select></label><div class="journey-actions"><span class="note" id="draft-status" role="status"></span><button id="save-game-decks" class="chip" hidden>Save to game file…</button><button id="export-journey" class="chip" disabled>Export decks</button></div></div>
     <p id="journey-load" role="status">Loading decks…</p>
     <div class="journey-layout" id="journey-layout" hidden>
       <aside class="route"><h3>Encounter route</h3><div id="journey-route"></div></aside>
@@ -50,7 +50,8 @@
 <script>
 function showView() {
   const section = location.hash.slice(1).split("/")[0];
-  const active = ["easy-mode", "medium-mode", "npc-decks"].includes(section) ? section : "cards";
+  const higher = ["medium-mode", "hard-mode", "impossible-mode"].includes(section);
+  const active = higher ? "medium-mode" : ["easy-mode", "npc-decks"].includes(section) ? section : "cards";
   for (const id of ["cards", "npc-decks", "easy-mode"]) {
     document.getElementById(id).hidden = id !== (active === "medium-mode" ? "easy-mode" : active);
   }
@@ -476,8 +477,8 @@ document.getElementById("dlg").addEventListener("click",e=>{if(e.target.id==="dl
 document.getElementById("scope").onchange=renderGrid;
 renderGrid();renderDeck();
 </script>
-<script src="encounters.js?v=20261124-8"></script>
-<script src="npc-browser.js?v=20261124-6"></script>
-<script src="journey.js?v=20261124-9"></script>
+<script src="encounters.js?v=20261129-1"></script>
+<script src="npc-browser.js?v=20261129-1"></script>
+<script src="journey.js?v=20261129-1"></script>
 
 </body></html>
