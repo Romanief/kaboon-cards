@@ -73,3 +73,13 @@ dialog::backdrop{background:#342b32a8}
 .roster-face>strong,.roster-face>.note{margin-inline:7px}
 .card-reference{font:inherit;color:var(--berry);background:transparent;border:0;margin:0;padding:0;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.08em}
 .card-reference:hover{text-decoration-thickness:.15em}
+
+.comparison-scroll{overflow-x:auto}
+.deck-comparison{width:100%;border-collapse:collapse;background:var(--paper);font-variant-numeric:tabular-nums}
+.deck-comparison caption{text-align:left;padding:.4em 0;font-weight:700}
+.deck-comparison td,.deck-comparison th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+.deck-comparison th:first-child{text-align:left}
+.compare-card{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:none;color:inherit;border:0;text-align:left;cursor:pointer}
+.compare-card img.art{width:58px;height:auto}
+#pack-families a[aria-current]{background:var(--sage);font-weight:700}
+@media(max-width:600px){.deck-comparison td,.deck-comparison th{padding:4px;font-size:13px}.compare-card{gap:3px}.compare-card img.art{display:none}}
